@@ -1,0 +1,25 @@
+﻿<Window x:Class="EBA.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="EBA - Easy Banking Application"
+        Height="300" Width="400">
+    <Grid Margin="20">
+        <StackPanel>
+            <TextBlock Text="EBA - Easy Banking Application"
+                       FontSize="18" FontWeight="Bold" Margin="0,0,0,20"/>
+
+            <TextBlock Text="Aktuális egyenleg:" FontWeight="Bold"/>
+            <TextBlock Text="{Binding Balance}" FontSize="16" Margin="0,0,0,20"/>
+
+            <TextBox Text="{Binding Amount, UpdateSourceTrigger=PropertyChanged}"
+                     Width="200" Margin="0,0,0,10" />
+
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,0,0,10">
+                <Button Content="Betét" Command="{Binding DepositCommand}" Width="80" Margin="5"/>
+                <Button Content="Kivét" Command="{Binding WithdrawCommand}" Width="80" Margin="5"/>
+            </StackPanel>
+
+            <TextBlock Text="{Binding Message}" Foreground="Red" FontWeight="Bold" />
+        </StackPanel>
+    </Grid>
+</Window>
