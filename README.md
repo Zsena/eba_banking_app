@@ -1,6 +1,8 @@
 # EBA – Egyszerű Banki Alkalmazás  
 WPF / C# beadandó projekt
 
+UML és egyéb infók itt: **Beadandó feladat-EBA.docx**
+
 ## 1. Projekt áttekintése
 Az **EBA (Egyszerű Banki Alkalmazás)** egy oktatási célú, egyszerű pénzkezelő alkalmazás.  
 Fő funkciói:
@@ -165,5 +167,3 @@ A metódusok validálnak, hibánál kivételt vagy hibaüzenetet adnak.
 - Az alkalmazás stabil, hibákat jól kezeli.
 - Könnyen továbbfejleszthető.
 - Minimális funkciók, de jó alap oktatási célokra.
-
-UML és egyéb infók itt: Beadandó feladat-EBA.docx
