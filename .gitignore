@@ -23,6 +23,10 @@ wwwroot/lib/
 !.vscode/launch.json
 !.vscode/extensions.json
 
+.vs/
+*.v2
+*.vsidx
+
 # JetBrains Rider / IntelliJ / ReSharper
 .idea/
 *.DotSettings.user

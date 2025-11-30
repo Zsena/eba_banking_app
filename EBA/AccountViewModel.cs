@@ -1,18 +1,20 @@
-﻿using System;
+using System;
 using System.ComponentModel;
+using System.Globalization;
 using System.Runtime.CompilerServices;
 using System.Windows.Input;
 using EBA.Models;
+using EBA.Validation;
 
 namespace EBA.ViewModels
 {
     public class AccountViewModel : INotifyPropertyChanged
     {
         private readonly Account _account;
-        private decimal _amount;
-        private string _message;
+        private string _amountText = string.Empty;
+        private string _message = string.Empty;
 
-        public event PropertyChangedEventHandler PropertyChanged;
+        public event PropertyChangedEventHandler? PropertyChanged;
 
         public AccountViewModel()
         {
@@ -25,10 +27,10 @@ namespace EBA.ViewModels
 
         public decimal Balance => _account.Balance;
 
-        public decimal Amount
+        public string AmountText
         {
-            get => _amount;
-            set { _amount = value; OnPropertyChanged(); }
+            get => _amountText;
+            set { _amountText = value; OnPropertyChanged(); }
         }
 
         public string Message
@@ -44,9 +46,10 @@ namespace EBA.ViewModels
         {
             try
             {
-                _account.Deposit(Amount);
+                if (!TryParsePositiveAmount(out var amount)) return;
+                _account.Deposit(amount);
                 OnPropertyChanged(nameof(Balance));
-                Message = $"Sikeres betét: +{Amount} HUF";
+                Message = $"Sikeres betét: +{amount} HUF";
             }
             catch (Exception ex)
             {
@@ -58,14 +61,27 @@ namespace EBA.ViewModels
         {
             try
             {
-                _account.Withdraw(Amount);
+                if (!TryParsePositiveAmount(out var amount)) return;
+                _account.Withdraw(amount);
                 OnPropertyChanged(nameof(Balance));
-                Message = $"Sikeres kivét: -{Amount} HUF";
+                Message = $"Sikeres kivét: -{amount} HUF";
             }
             catch (Exception ex)
             {
                 Message = ex.Message;
             }
+        }
+
+        private bool TryParsePositiveAmount(out decimal amount)
+        {
+            Message = string.Empty;
+            if (!DecimalPositiveValidationRule.TryValidate(AmountText, CultureInfo.CurrentCulture, out amount, out var error))
+            {
+                Message = error;
+                return false;
+            }
+
+            return true;
         }
 
         private void OnPropertyChanged([CallerMemberName] string name = null)

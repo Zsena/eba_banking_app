@@ -1,160 +1,101 @@
-# EBA – Egyszerű Banki Alkalmazás  
-WPF / C# beadandó projekt
+# EBA – Egyszerű Banki Alkalmazás
+WPF / C# beadandó projekt (MVVM minta)
 
-UML és egyéb infók itt: **Beadandó feladat-EBA.docx**
+UML és egyéb infók: **Beadandó feladat-EBA.docx**
 
 ## 1. Projekt áttekintése
-Az **EBA (Egyszerű Banki Alkalmazás)** egy oktatási célú, egyszerű pénzkezelő alkalmazás.  
-Fő funkciói:
+Az **EBA (Egyszerű Banki Alkalmazás)** oktatási célú, egyszerű pénzkezelő alkalmazás.
+Fő funkciók:
 - aktuális egyenleg megjelenítése,
 - pénz befizetése,
 - pénz felvétele.
 
-A rendszer nem tárol tranzakciókat, nem használ adatbázist, és az egyenleg minden indításkor 0-ról indul.
+A rendszer nem tárol tranzakciókat, nem használ adatbázist, az egyenleg induláskor 0.
 
 ---
 
 ## 2. Hatókör
-**Bele tartozik:**
-- Egyetlen számla egyenlegének kezelése.
-- Betét és kivét funkciók.
-- Validáció, hibaüzenetek.
-
-**Nem tartozik bele:**
-- Több felhasználó kezelése.
-- Tartós adattárolás.
-- Tranzakciós naplózás.
-- Riportok, exportok, banki integráció.
+**Bele tartozik:** egyetlen számla kezelése, betét és kivét funkciók, validáció és hibaüzenetek.
+**Nem tartozik bele:** több felhasználó, tartós adattárolás, tranzakciós napló, riportok/banki integráció.
 
 ---
 
 ## 3. Szereplők
-- **Felhasználó** – aki kezeli az egyenleget.
+- **Felhasználó** – kezeli az egyenleget.
 - **Rendszer** – UI + üzleti logika + memória.
 
 ---
 
 ## 4. Funkcionális követelmények
-
-### FR1 – Egyenleg megjelenítése
-A felhasználó látja a jelenlegi egyenleget.
-
-### FR2 – Pénz befizetése
-- Csak pozitív, numerikus összeg adható meg.
-- Siker esetén az egyenleg növekszik.
-- Hibás adat → hibaüzenet.
-
-### FR3 – Pénz felvétele
-- Csak pozitív, numerikus összeg adható meg.
-- Csak akkor vonható le, ha van fedezet.
-- Fedezet hiányában hibaüzenet.
-
-### FR4 – Tranzakciók nem rögzítése
-A rendszer nem tárol tranzakciós listát vagy naplót.
-
-### FR5 – Hibajelzések
-Minden művelet után a felhasználó visszajelzést kap.
+- FR1: Egyenleg megjelenítése.
+- FR2: Pénz befizetése (pozitív, numerikus összeg; hibaüzenet rossz adatnál).
+- FR3: Pénz felvétele (pozitív, numerikus összeg; fedezetellenőrzés; hibaüzenet hiánynál).
+- FR4: Tranzakciók nem rögzítése.
+- FR5: Hibajelzések minden művelet után.
 
 ---
 
 ## 5. Nem funkcionális követelmények
-
-### Teljesítmény
-- Indítás: max. 2 másodperc.
-- Műveleti válaszidő: < 200 ms.
-
-### Megbízhatóság
-- Műveletek atomiak.
-- Csak `decimal` típus használható pénzhez.
-
-### Biztonság
-- Nem tárol érzékeny adatot.
-- Nem készül log a tranzakciókról.
-
-### Használhatóság
-- Egyszerű, könnyen érthető UI.
-- Azonnali input validáció.
-
-### Verziókezelés
-- A fejlesztés Git használatával történik.
+- Teljesítmény: indulás ≤ 2s; műveleti válaszidő < 200 ms.
+- Megbízhatóság: műveletek atomiak; pénzhez `decimal` típus.
+- Biztonság: nincs érzékeny adat tárolva; nincs tranzakciós log.
+- Használhatóság: egyszerű, érthető UI; azonnali inputvalidáció.
+- Verziókezelés: Git.
 
 ---
 
-## 6. Adatmodell
-
-### `Account` osztály
-- **Tulajdonság:**
-  - `decimal Balance`
-- **Metódusok:**
-  - `Deposit(decimal amount)`
-  - `Withdraw(decimal amount)`
-
-A metódusok validálnak, hibánál kivételt vagy hibaüzenetet adnak.
+## 6. Tervezési minta
+- **MVVM**: Model (`EBA/Models.cs` → `Account`), ViewModel (`EBA/AccountViewModel.cs`, `EBA/ViewModels.cs`), View (`EBA/MainWindow.xaml`).
 
 ---
 
-## 7. Validációs szabályok
-- Az összeg csak pozitív lehet.
-- Numerikus input kötelező.
-- Kivét csak akkor hajtható végre, ha van elegendő egyenleg.
+## 7. Adatmodell
+`Account` osztály: `decimal Balance`; metódusok `Deposit(decimal)`, `Withdraw(decimal)` validációval és kivételekkel.
 
 ---
 
-## 8. Use Case-ek
-
-### UC1 – Egyenleg megtekintése
-- A felhasználó elindítja a programot.
-- A főképernyő mutatja az egyenleget.
-
-### UC2 – Betét
-- A felhasználó beír összeget → „Betét”.
-- Validáció → egyenleg frissül vagy hiba.
-
-### UC3 – Kivét
-- A felhasználó beír összeget → „Kivét”.
-- Fedezet ellenőrzés → levonás vagy hiba.
+## 8. Validációs szabályok
+- Összeg csak pozitív és numerikus lehet (UI: `DecimalPositiveValidationRule`; modell: kivétel dobás rossz értéknél).
+- Kivét csak fedezet mellett.
 
 ---
 
-## 9. Tesztesetek
-
-### TC1 – Kezdő egyenleg
-- Indításkor az egyenleg: 0.00
-
-### TC2 – Sikeres betét
-- Betét: 1000 → Egyenleg: +1000
-
-### TC3 – Fedezetlen kivét
-- Kivét: 5000 (egyenleg: 1000) → hiba
-
-### TC4 – Nem numerikus input
-- Hibaüzenet, egyenleg változatlan.
+## 9. Use Case-ek
+- UC1: Egyenleg megtekintése.
+- UC2: Betét (összeg beírása, ellenőrzés, friss egyenleg vagy hiba).
+- UC3: Kivét (összeg beírása, fedezetellenőrzés, friss egyenleg vagy hiba).
 
 ---
 
-## 10. Rendszerkörnyezet
+## 10. Tesztek
+- **Unit**: `EBA.Tests/AccountTests.cs` lefedi kezdő egyenleg, sikeres betét/kivét, nem pozitív összeg, fedezetlen kivét.
+- **Teljesítmény/memória**: kis terhelésű, csak memória-in-memory műveletek; nem észlelhető extra allokáció a modellben (nincs perzisztencia).
+
+---
+
+## 11. Rendszerkörnyezet
 - .NET 8.0
 - WPF
 - Visual Studio
-- Git verziókezelés
+- Git
 
 ---
 
-## 11. Korlátozások
+## 12. Korlátozások
 - Nincs adatmentés.
 - Nincs több számla.
-- Nincs hálózati vagy banki integráció.
+- Nincs hálózati/banki integráció.
 
 ---
 
-## 12. Kockázatok
-- Adatvesztés, mert nincs persistencia.
+## 13. Kockázatok
+- Adatvesztés a persistencia hiánya miatt.
 - Tranzakciók nem visszakövethetők.
 
 ---
 
-## 13. Továbbfejlesztési lehetőségek
-- Tartós adatmentés (fájl, JSON, SQLite).
+## 14. Továbbfejlesztések
+- Tartós adatmentés (fájl/JSON/SQLite).
 - Felhasználói fiókok.
 - Tranzakciós lista.
 - Fejlettebb GUI.
@@ -163,7 +104,6 @@ A metódusok validálnak, hibánál kivételt vagy hibaüzenetet adnak.
 
 ---
 
-## 14. Fejlesztői tapasztalatok összegzése
-- Az alkalmazás stabil, hibákat jól kezeli.
-- Könnyen továbbfejleszthető.
-- Minimális funkciók, de jó alap oktatási célokra.
+## 15. Fejlesztői tapasztalatok
+- Stabil, kis funkciókör, oktatási célra jó alap.
+- MVVM miatt jól bővíthető.
